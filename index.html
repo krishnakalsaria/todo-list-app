@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Professional Pink Todo</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body{
+    height:100vh;
+    background:#f8d7e6;
+    display:flex;
+}
+
+
+.app{
+    flex:1;
+    background:#ffffff;
+    margin:30px;
+    border-radius:20px;
+    display:flex;
+    flex-direction:column;
+    padding:30px 40px;
+}
+
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:2px solid #f1c2d5;
+    padding-bottom:15px;
+}
+
+.header h1{
+    color:#c2185b;
+    font-size:26px;
+    font-weight:600;
+}
+
+.stats{
+    display:flex;
+    gap:20px;
+    color:#555;
+}
+
+.input-box{
+    margin-top:30px;
+    display:flex;
+    gap:15px;
+}
+
+.input-box input{
+    flex:1;
+    padding:14px;
+    border-radius:12px;
+    border:1px solid #ddd;
+    font-size:15px;
+}
+
+.input-box input:focus{
+    outline:none;
+    border-color:#c2185b;
+}
+
+.input-box button{
+    padding:14px 22px;
+    border:none;
+    border-radius:12px;
+    background:#c2185b;
+    color:#fff;
+    cursor:pointer;
+    font-size:15px;
+}
+
+.input-box button:hover{
+    background:#a3154c;
+}
+
+
+.todo-list{
+    margin-top:30px;
+    flex:1;
+    overflow-y:auto;
+}
+
+.todo{
+    padding:16px 20px;
+    border-radius:14px;
+    border:1px solid #eee;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+    transition:background 0.2s;
+}
+
+.todo:hover{
+    background:#fde7f1;
+}
+
+.todo.completed{
+    text-decoration:line-through;
+    color:#888;
+    background:#f6cadd;
+}
+
+.actions i{
+    margin-left:16px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.actions .done{color:#2e7d32}
+.actions .edit{color:#f9a825}
+.actions .delete{color:#c62828}
+
+.footer{
+    border-top:2px solid #f1c2d5;
+    padding-top:15px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.footer button{
+    background:#c2185b;
+    color:white;
+    border:none;
+    padding:10px 18px;
+    border-radius:12px;
+    cursor:pointer;
+}
+
+.footer button:hover{
+    background:#a3154c;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <div class="header">
+        <h1>Todo List</h1>
+        <div class="stats">
+            <div>Pending: <b id="pending">0</b></div>
+            <div>Completed: <b id="completed">0</b></div>
+        </div>
+    </div>
+
+    <div class="input-box">
+        <input type="text" id="taskInput" placeholder="Enter task">
+        <button id="addBtn">
+            <i class="fa-solid fa-plus"></i>
+        </button>
+    </div>
+
+    <div class="todo-list" id="todoList"></div>
+
+    <div class="footer">
+        <span>Task Manager</span>
+        <button id="clearAll">
+            <i class="fa-solid fa-trash"></i> Clear All
+        </button>
+    </div>
+
+</div>
+
+<script>
+let taskInput = document.getElementById("taskInput");
+let addBtn = document.getElementById("addBtn");
+let todoList = document.getElementById("todoList");
+let pending = document.getElementById("pending");
+let completed = document.getElementById("completed");
+
+let todos = [];
+let editIndex = null;
+
+
+taskInput.addEventListener("keydown",e=>{
+    if(e.key==="Enter") addBtn.click();
+});
+
+/* ADD / UPDATE */
+addBtn.addEventListener("click",()=>{
+    if(taskInput.value.trim()==="") return;
+
+    if(editIndex===null){
+        todos.push({text:taskInput.value,done:false});
+    }else{
+        todos[editIndex].text = taskInput.value;
+        editIndex = null;
+        addBtn.innerHTML = '<i class="fa-solid fa-plus"></i>';
+    }
+
+    taskInput.value="";
+    render();
+});
+
+
+function render(){
+    todoList.innerHTML="";
+    let p=0,c=0;
+
+    todos.forEach((t,i)=>{
+        let div=document.createElement("div");
+        div.className="todo"+(t.done?" completed":"");
+
+        div.innerHTML=`
+            <span>${t.text}</span>
+            <div class="actions">
+                <i class="fa-solid fa-check done"></i>
+                <i class="fa-solid fa-pen edit"></i>
+                <i class="fa-solid fa-xmark delete"></i>
+            </div>
+        `;
+
+        div.querySelector(".done").onclick=()=>{t.done=!t.done;render();}
+        div.querySelector(".edit").onclick=()=>{
+            taskInput.value=t.text;
+            editIndex=i;
+            addBtn.innerHTML='<i class="fa-solid fa-rotate"></i>';
+        }
+        div.querySelector(".delete").onclick=()=>{todos.splice(i,1);render();}
+
+        t.done?c++:p++;
+        todoList.appendChild(div);
+    });
+
+    pending.innerText=p;
+    completed.innerText=c;
+}
+
+document.getElementById("clearAll").onclick=()=>{
+    if(confirm("Clear all tasks?")){
+        todos=[];
+        render();
+    }
+};
+</script>
+
+</body>
+</html>
+
